@@ -1,0 +1,29 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  hello-world:
+    name: Hello World
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Say Hello World
+        run: echo "Hola Mundo!"
+      - name: Script test
+        run: |
+
+          echo "test"
+          echo "sam version"
+          sam --version
+
+        shell: bash
