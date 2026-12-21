@@ -75,8 +75,15 @@ jobs:
           BUCKET_NAME: ${{ steps.names.outputs.bucket }}
           STACK_NAME: ${{ steps.names.outputs.stack }}
         run: |
-          STACK_STATUS=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
-            --query 'Stacks[0].StackStatus' --output text 2>/dev/null || echo "NO_EXISTE")
+          if STACK_STATUS=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+            --query 'Stacks[0].StackStatus' --output text 2>/tmp/describe.err); then
+            :
+          elif grep -q "does not exist" /tmp/describe.err; then
+            STACK_STATUS="NO_EXISTE"
+          else
+            echo "::error::No se pudo consultar el stack $STACK_NAME: $(cat /tmp/describe.err)"
+            exit 1
+          fi
 
           if aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null; then
             BUCKET_EXISTS=true
