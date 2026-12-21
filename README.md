@@ -45,74 +45,37 @@ flowchart LR
 - Sin caché global: cada petición va a la región del bucket.
 - El despliegue es manual.
 
-## 🚀 Arquitectura propuesta (siguiente iteración)
+## 🚀 Arquitectura propuesta (simple)
+
+La siguiente iteración añade solo tres servicios: **CloudFront**, **Route 53** y **ACM**.
 
 ```mermaid
 flowchart LR
-    U["👤 Usuario"]
-    GH["🐙 GitHub Actions<br/>(CI/CD)"]
-
-    subgraph AWS["☁ AWS Cloud"]
-        R53["🌐 Route 53<br/>hosted zone<br/>alias A/AAAA"]
-        ACM["🔒 ACM<br/>certificado TLS<br/>(us-east-1)"]
-        WAF["🛡 AWS WAF<br/>(opcional)"]
-        CF["⚡ CloudFront<br/>edge locations"]
-        S3[("🪣 Bucket S3 privado<br/>Block Public Access ON<br/>versionado ON")]
-        IAM["🔑 IAM Role<br/>(OIDC)"]
-        CW["📈 CloudWatch<br/>+ 💰 Budgets"]
-    end
-
-    U -->|"1. DNS apuntes.midominio.com"| R53
-    U -->|"2. HTTPS"| CF
-    R53 -.->|"alias"| CF
-    ACM -.-> CF
-    WAF -.-> CF
-    CF -->|"OAC"| S3
-    CF -.->|"métricas / logs"| CW
-    GH -->|"asume rol sin access keys"| IAM
-    GH -->|"aws s3 sync"| S3
-    GH -->|"invalidación de caché"| CF
+    U["👤 Usuario"] -->|"1. DNS<br/>apuntes.midominio.com"| R53["🌐 Route 53<br/>registro alias"]
+    U -->|"2. HTTPS"| CF["⚡ CloudFront"]
+    R53 -.-> CF
+    ACM["🔒 ACM<br/>certificado TLS"] -.-> CF
+    CF -->|"OAC"| S3[("🪣 Bucket S3<br/>privado")]
 ```
 
-Toda esta infraestructura se puede definir con **CloudFormation / SAM** (infraestructura como código).
-
-## 💡 Mejoras sugeridas (por orden)
-
-1. **CloudFront + Origin Access Control (OAC)**
-   Pon CloudFront delante del bucket y deja el bucket **privado**: solo CloudFront puede leerlo.
-   Ganas HTTPS, caché en edge locations de todo el mundo y menor latencia.
-   Usa el endpoint REST del bucket como origen (no el de *website hosting*) y define
-   `aws_cloud_practitioner.html` como *Default root object* (o renómbralo a `index.html`).
-2. **Dominio propio con Route 53**
-   Registra un dominio (o usa uno que ya tengas), crea una *hosted zone* y un registro **alias A/AAAA**
-   que apunte a la distribución de CloudFront.
-3. **Certificado TLS gratuito con AWS Certificate Manager (ACM)**
-   Pide el certificado en **us-east-1** (obligatorio para CloudFront) y valídalo por DNS con Route 53.
-4. **Despliegue automático con GitHub Actions**
-   En cada push a `main`: `aws s3 sync` al bucket + invalidación de CloudFront.
-   Autentica con **OIDC** y un rol de IAM con permisos mínimos, en vez de guardar access keys en GitHub.
-5. **Infraestructura como código**
-   Describe bucket, distribución, certificado y DNS en una plantilla de **CloudFormation/SAM**
-   (el workflow ya usa `sam`), así puedes recrear todo con un comando.
-6. **Buenas prácticas y operación**
-   - Versionado de S3 (para volver a una versión anterior del sitio).
-   - **AWS Budgets** con alerta por email para no llevarte sorpresas.
-   - Logs de CloudFront y alarmas en CloudWatch.
-   - AWS WAF si el sitio crece (protección frente a bots y ataques comunes).
-   - Página de error personalizada (`404.html`).
-7. **Siguiente proyecto "serverless"**
-   Añade una pequeña API con **API Gateway + Lambda + DynamoDB** para guardar el progreso del quiz
-   o un contador de visitas, y **Cognito** si quieres usuarios. Esto convierte el sitio estático en
-   una aplicación serverless completa.
-
-### Servicios del examen que practicas con esto
-
-| Servicio | Dominio del examen |
+| Servicio | Para qué |
 |---|---|
-| S3, CloudFront, Route 53 | Tecnología y servicios cloud |
-| IAM, ACM, WAF, OAC | Seguridad y cumplimiento |
-| CloudFormation, CloudWatch | Tecnología y servicios cloud |
-| Budgets, Free Tier | Facturación, precios y soporte |
+| **Amazon S3** | Guarda el HTML. El bucket pasa a ser **privado**. |
+| **CloudFront** | Sirve el sitio por **HTTPS** y con caché en las edge locations. Lee el bucket mediante **Origin Access Control (OAC)**. |
+| **Route 53** | Dominio propio con un registro **alias** hacia CloudFront. |
+| **ACM** | Certificado TLS gratuito. Debe crearse en **us-east-1** para usarlo con CloudFront. |
+
+**Pasos**
+
+1. Crear la distribución de CloudFront con el bucket como origen y OAC activado.
+   Define `aws_cloud_practitioner.html` como *Default root object* (o renómbralo a `index.html`).
+2. Volver a bloquear el acceso público del bucket y dejar solo la política que crea CloudFront para OAC.
+3. Pedir el certificado en ACM (us-east-1) y validarlo por DNS.
+4. Crear en Route 53 el registro alias que apunte a la distribución.
+
+> Más adelante, si quieres seguir practicando: despliegue automático con GitHub Actions,
+> AWS Budgets para alertas de coste, o una API serverless (API Gateway + Lambda + DynamoDB)
+> para guardar el progreso del quiz.
 
 ## 🛠 Desplegar manualmente
 
