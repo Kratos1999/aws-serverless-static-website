@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio AWS Cloud Practitioner</title>
+<style>
+:root{--bg:#0f1726;--panel:#18233a;--panel2:#1f2d49;--txt:#e8edf6;--mut:#9fb0cc;--acc:#ff9900;--ok:#2ecc71;--bad:#ff5c5c;--line:#2c3c5e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:#0a101c;border-bottom:2px solid var(--acc);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;color:var(--acc)}
+nav button{background:none;border:1px solid var(--line);color:var(--txt);padding:7px 14px;border-radius:6px;cursor:pointer;margin-right:6px;font-size:14px}
+nav button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:6px 11px;border-radius:16px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 8px;color:var(--acc);font-size:17px}
+.card ul{margin:6px 0 0 18px;padding:0}
+.card li{margin:4px 0}
+.tip{border-left:3px solid var(--acc);background:var(--panel2);padding:8px 12px;margin-top:10px;border-radius:0 6px 6px 0;font-size:14px;color:#ffd699}
+b.k{color:#7fd1ff}
+input[type=search]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:15px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--acc)}
+.btn{background:var(--acc);color:#111;border:0;border-radius:6px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);color:var(--txt);padding:11px 14px;border-radius:8px;margin:8px 0;cursor:pointer;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.sel{border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:#14392a}
+.opt.bad{border-color:var(--bad);background:#401a1f}
+.why{font-size:13px;margin-top:5px;color:var(--mut)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px;font-size:14px}
+.fb.ok{background:#14392a;border:1px solid var(--ok)}
+.fb.bad{background:#401a1f;border:1px solid var(--bad)}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:var(--acc);transition:width .3s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:13px}
+.flash{min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;cursor:pointer;padding:30px;user-select:none}
+.flash.back{background:var(--panel2);font-size:17px}
+.stat{display:inline-block;background:var(--panel2);padding:6px 12px;border-radius:6px;margin:0 8px 8px 0;font-size:14px}
+.hide{display:none}
+select{background:var(--panel);color:var(--txt);border:1px solid var(--line);padding:7px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>☁ AWS Cloud Practitioner</h1>
+  <nav>
+    <button data-v="estudio" class="on">Estudio</button>
+    <button data-v="glosario">Servicios</button>
+    <button data-v="tarjetas">Tarjetas</button>
+    <button data-v="quiz">Preguntas</button>
+  </nav>
+</header>
+<main>
+  <section id="estudio"></section>
+  <section id="glosario" class="hide"></section>
+  <section id="tarjetas" class="hide"></section>
+  <section id="quiz" class="hide"></section>
+</main>
+
+<script>
+/* ===================== CONTENIDO DE ESTUDIO ===================== */
+const MODULOS = [
+ {id:"m1", t:"1. Nube e infraestructura global", cards:[
+  {h:"Computación en la nube", l:["Entrega <b class='k'>bajo demanda</b> de recursos de TI a través de internet. Pagas solo por lo que usas.","Implementación <b class='k'>en la nube</b>: todo en AWS. <b class='k'>En las instalaciones</b> (on-premises): virtualización en tu centro de datos, se pierden gran parte de los beneficios. <b class='k'>Híbrida</b>: nube + instalaciones, útil por requisitos reglamentarios o de mantenimiento."]},
+  {h:"6 beneficios de la nube", l:["Cambiar gastos fijos (CapEx) por gastos variables.","Economía de escala masiva.","Dejar de adivinar la capacidad.","Mayor velocidad y agilidad (más fácil hacer pruebas).","Dejar de gastar en mantener centros de datos.","Globalización en minutos."]},
+  {h:"Infraestructura global", l:["<b class='k'>Región</b>: área geográfica con varios centros de datos. Tiene 3 o más AZ.","<b class='k'>Zona de disponibilidad (AZ)</b>: uno o más centros de datos con energía, red y conectividad propias. Dan alta disponibilidad y tolerancia a fallos.","<b class='k'>Ubicaciones periféricas (edge)</b>: sitios más pequeños que cachean contenido (imágenes, videos) para baja latencia. Usadas por CloudFront.","<b class='k'>Tolerancia a fallos</b>: si un componente falla, la aplicación no cae por completo."]},
+  {h:"Cómo elegir una región (4 factores)", l:["<b class='k'>Cumplimiento</b>: leyes de residencia de datos.","<b class='k'>Proximidad</b>: cerca de los clientes = menor latencia.","<b class='k'>Disponibilidad de características</b>: no todas las regiones tienen todos los servicios.","<b class='k'>Precio</b>: varía por región."]},
+  {h:"Modelo de responsabilidad compartida", l:["AWS es responsable <b class='k'>DE la nube</b> (hardware, centros de datos, red, hipervisor).","El cliente es responsable <b class='k'>EN la nube</b> (datos, IAM, configuración de SO, firewall, cifrado, parches del SO invitado)."]},
+  {h:"Infraestructura como código", l:["<b class='k'>CloudFormation</b>: defines recursos en una plantilla y AWS los aprovisiona. Permite replicar la infraestructura de forma consistente."]},
+  {h:"Formas de interactuar con AWS", l:["Todo está respaldado por <b class='k'>API</b>. Se accede mediante <b class='k'>Consola</b>, <b class='k'>CLI</b> y <b class='k'>SDK</b>."]}
+ ]},
+ {id:"m2", t:"2. Cómputo", cards:[
+  {h:"Amazon EC2", l:["Máquinas virtuales (instancias) en la nube. Pagas solo por las instancias en ejecución.","<b class='k'>Multitenencia</b>: varias instancias comparten un host; el <b class='k'>hipervisor</b> las aísla.","Se lanza a partir de una <b class='k'>AMI</b> (define SO y software; es la plantilla).","EC2 es <b class='k'>no administrado</b>: tú gestionas configuración, parches y seguridad.","Escalado vertical: instancia más grande/pequeña."]},
+  {h:"Familias de instancias", l:["<b class='k'>Uso general</b>: equilibrio; servidores web, repos de código.","<b class='k'>Optimizadas para cómputo</b>: HPC, servidores de juegos, modelado científico.","<b class='k'>Optimizadas para memoria</b>: grandes volúmenes de datos en RAM.","<b class='k'>Cómputo acelerado</b>: punto flotante, gráficos, coincidencia de patrones (GPU).","<b class='k'>Optimizadas para almacenamiento</b>: alto rendimiento de E/S con datos locales."]},
+  {h:"Opciones de compra EC2", l:["<b class='k'>Bajo demanda</b>: pagas por uso, sin compromiso.","<b class='k'>Savings Plans</b>: compromiso 1 o 3 años, menor precio, flexible respecto al tipo de instancia.","<b class='k'>Instancias reservadas</b>: uso predecible, hasta ~70 % de descuento a 1-3 años (pago total, parcial o sin adelanto).","<b class='k'>Spot</b>: capacidad sobrante hasta ~90 % de descuento; AWS puede reclamarla en cualquier momento. Carga tolerante a fallos.","<b class='k'>Hosts dedicados</b>: servidor físico completo para ti; control de ubicación y licencias.","<b class='k'>Instancias dedicadas</b>: hardware dedicado a tu cuenta, aislado de otros clientes."]},
+  {h:"Escalabilidad y elasticidad", l:["<b class='k'>Escalabilidad</b>: capacidad de manejar más carga agregando recursos. Vertical (más potencia a una máquina) u horizontal (más máquinas).","<b class='k'>Elasticidad</b>: escalar hacia arriba y abajo <b class='k'>automáticamente</b> según la demanda.","<b class='k'>EC2 Auto Scaling</b>: agrega/quita instancias según métricas de CloudWatch. Escalado <b class='k'>dinámico</b> (en tiempo real) y <b class='k'>predictivo</b> (según demanda prevista).","<b class='k'>ELB</b>: reparte el tráfico entre instancias; único punto de contacto del grupo de Auto Scaling."]},
+  {h:"Mensajería y colas", l:["Arquitectura <b class='k'>estrechamente acoplada</b>: si un componente falla, falla todo. <b class='k'>Débilmente acoplada</b>: el resto sigue funcionando.","<b class='k'>SQS</b>: cola; envía, almacena y recibe mensajes hasta que se procesan.","<b class='k'>SNS</b>: publica/notifica (SMS, correo, push) a usuarios finales o sistemas."]},
+  {h:"Sin servidor y contenedores", l:["<b class='k'>Lambda</b>: ejecuta código en respuesta a eventos (trigger), totalmente administrado, escala solo, pagas por tiempo de cómputo (milisegundos).","<b class='k'>ECS</b>: orquestación simple e integrada con AWS. <b class='k'>EKS</b>: Kubernetes administrado, más control. <b class='k'>ECR</b>: registro de imágenes de contenedor.","<b class='k'>Fargate</b>: motor sin servidor para contenedores; funciona con ECS y EKS. No administras servidores."]},
+  {h:"Otros servicios de cómputo", l:["<b class='k'>Elastic Beanstalk</b>: subes tu código y AWS gestiona aprovisionamiento, escalado, balanceo y salud.","<b class='k'>AWS Batch</b>: trabajos de cómputo por lotes.","<b class='k'>Lightsail</b>: VPS con precio mensual predecible, para cargas simples.","<b class='k'>Outposts</b>: infraestructura de AWS en tu centro de datos (híbrido)."]}
+ ]},
+ {id:"m3", t:"3. Redes y entrega de contenido", cards:[
+  {h:"Amazon VPC", l:["Sección <b class='k'>aislada lógicamente</b> de la nube donde defines tu red virtual.","<b class='k'>Subred pública</b>: recursos de cara al cliente (sitio web). <b class='k'>Subred privada</b>: bases de datos y datos sensibles.","<b class='k'>Internet Gateway</b>: puerta de entrada a internet para la VPC.","<b class='k'>NAT Gateway</b>: permite que instancias privadas salgan a internet sin que internet inicie conexión hacia ellas."]},
+  {h:"Conectividad", l:["<b class='k'>Client VPN</b>: trabajadores remotos a AWS.","<b class='k'>Site-to-Site VPN</b>: oficina/centro de datos a AWS, cifrada, por internet.","<b class='k'>Direct Connect</b>: conexión privada <b class='k'>dedicada</b> física entre tu red y AWS.","<b class='k'>PrivateLink</b>: acceso privado a servicios sin pasar por internet."]},
+  {h:"Seguridad de red", l:["<b class='k'>ACL de red (NACL)</b>: nivel de <b class='k'>subred</b>, <b class='k'>sin estado</b> (stateless): evalúa entrada y salida por separado.","<b class='k'>Grupo de seguridad</b>: nivel de <b class='k'>instancia</b>, <b class='k'>con estado</b> (stateful): si se permite la entrada, la respuesta sale automáticamente. Por defecto deniega toda la entrada y permite toda la salida."]},
+  {h:"Servicios periféricos", l:["<b class='k'>Route 53</b>: DNS; enruta usuarios a aplicaciones, registra y transfiere dominios.","<b class='k'>CloudFront</b>: CDN; cachea contenido en ubicaciones periféricas.","<b class='k'>Global Accelerator</b>: usa la red global de AWS para mejorar disponibilidad y rendimiento con conmutación por error rápida."]}
+ ]},
+ {id:"m4", t:"4. Almacenamiento", cards:[
+  {h:"Tipos de almacenamiento", l:["<b class='k'>Bloque</b>: datos en bloques, se actualiza bloque a bloque (EBS, almacén de instancias).","<b class='k'>Archivo</b>: sistema compartido por red (EFS, FSx).","<b class='k'>Objeto</b>: se reescribe el objeto completo; ideal para datos que no cambian mucho (S3)."]},
+  {h:"EBS y almacén de instancias", l:["<b class='k'>Almacén de instancias</b>: físicamente en el host; <b class='k'>se pierde</b> al detener/terminar la instancia. Para datos temporales (búferes, cachés).","<b class='k'>EBS</b>: volúmenes <b class='k'>persistentes</b>, como discos externos; para bases de datos y sistemas de archivos.","<b class='k'>Instantáneas (snapshots)</b>: respaldo a un momento dado, <b class='k'>progresivas</b> (solo bloques modificados).","<b class='k'>Data Lifecycle Manager</b>: automatiza creación, retención y borrado de snapshots."]},
+  {h:"Amazon S3", l:["Almacenamiento de objetos en <b class='k'>buckets</b>; durabilidad 99,999999999 % (11 nueves).","Todo es <b class='k'>privado por defecto</b>. El bloqueo de acceso público anula políticas que lo permitan.","<b class='k'>Ciclo de vida</b>: acciones de <b class='k'>transición</b> (cambiar de clase) y de <b class='k'>vencimiento</b> (eliminar)."]},
+  {h:"Clases de almacenamiento S3", l:["<b class='k'>Standard</b>: uso general, acceso frecuente (por defecto).","<b class='k'>Standard-IA</b>: acceso poco frecuente, acceso rápido, 3 AZ.","<b class='k'>One Zone-IA</b>: poco frecuente, una sola AZ, más barato; datos recreables.","<b class='k'>Express One Zone</b>: latencia de milisegundos de un dígito, hasta 10x más rápido.","<b class='k'>Glacier Instant Retrieval</b>: archivo con recuperación en milisegundos.","<b class='k'>Glacier Flexible Retrieval</b>: archivo, recuperación de minutos a horas.","<b class='k'>Glacier Deep Archive</b>: el más barato; retención de 7-10+ años, recuperación ~12 h.","<b class='k'>Intelligent-Tiering</b>: patrones de acceso desconocidos o cambiantes; mueve datos automáticamente.","<b class='k'>S3 Outposts</b>: S3 en tus instalaciones con Outposts."]},
+  {h:"Sistemas de archivos", l:["<b class='k'>EFS</b>: NFS para Linux, se escala automáticamente a petabytes, accesible por muchas instancias EC2 a la vez. Clases Standard (multi-AZ), One Zone y Archive.","<b class='k'>FSx for Windows File Server</b>: archivos de Windows (SMB).","<b class='k'>FSx for NetApp ONTAP</b>: capacidades de ONTAP.","<b class='k'>FSx for OpenZFS</b>: sistema OpenZFS vía NFS.","<b class='k'>FSx for Lustre</b>: alto rendimiento: HPC, ML, análisis."]},
+  {h:"Almacenamiento híbrido y DR", l:["<b class='k'>Storage Gateway</b> / <b class='k'>S3 File Gateway</b>: conecta aplicaciones locales con S3 como servidor de archivos con caché local.","<b class='k'>AWS Elastic Disaster Recovery</b>: recuperación ante desastres."]}
+ ]},
+ {id:"m5", t:"5. Bases de datos", cards:[
+  {h:"Relacionales (SQL)", l:["<b class='k'>Amazon RDS</b>: administrado; copias de seguridad, parches y hardware. Motores: Aurora, MySQL, PostgreSQL, SQL Server, MariaDB, Oracle. Multi-AZ y réplicas de lectura.","<b class='k'>Amazon Aurora</b>: compatible con MySQL y PostgreSQL, alto rendimiento, replica en varias AZ."]},
+  {h:"NoSQL y otras", l:["<b class='k'>DynamoDB</b>: NoSQL clave-valor y documentos, esquema flexible, rendimiento rápido y predecible, escala sin complicaciones.","<b class='k'>DocumentDB</b>: compatible con MongoDB, documentos JSON.","<b class='k'>Neptune</b>: base de datos de <b class='k'>grafos</b> (redes sociales, detección de fraude, recomendaciones).","<b class='k'>ElastiCache</b>: caché en memoria (Redis, Valkey, Memcached); sesiones, tablas de clasificación, acelerar consultas.","<b class='k'>AWS Backup</b>: panel único para centralizar y automatizar copias de seguridad."]}
+ ]},
+ {id:"m6", t:"6. IA, ML y analítica", cards:[
+  {h:"Conceptos", l:["<b class='k'>IA</b> ⊃ <b class='k'>ML</b> ⊃ <b class='k'>Aprendizaje profundo</b> ⊃ <b class='k'>IA generativa</b>.","<b class='k'>IA generativa</b>: usa modelos fundacionales (FM) y LLM, adaptables a muchas tareas."]},
+  {h:"3 niveles de ML en AWS", l:["<b class='k'>Nivel 1, servicios de IA prediseñados</b> (listos para usar).","<b class='k'>Nivel 2, servicios de ML</b>: <b class='k'>SageMaker AI</b> para crear, entrenar e implementar tus modelos sin gestionar infraestructura.","<b class='k'>Nivel 3, infraestructura y marcos</b>: PyTorch, MXNet, TensorFlow sobre EC2, EMR, ECS. Control total."]},
+  {h:"Servicios de IA prediseñados", l:["<b class='k'>Comprehend</b>: NLP, sentimiento, frases clave.","<b class='k'>Transcribe</b>: audio a texto.","<b class='k'>Translate</b>: traducción.","<b class='k'>Kendra</b>: búsqueda inteligente empresarial.","<b class='k'>Rekognition</b>: análisis de imágenes y video.","<b class='k'>Textract</b>: extrae texto de documentos y formularios.","<b class='k'>Lex</b>: chatbots de voz y texto.","<b class='k'>Personalize</b>: recomendaciones personalizadas."]},
+  {h:"IA generativa en AWS", l:["<b class='k'>SageMaker JumpStart</b>: centro de ML con FM y soluciones prediseñadas.","<b class='k'>Bedrock</b>: servicio administrado para usar FM de Amazon y otras empresas.","<b class='k'>Amazon Q</b>: asistente de IA para la información de la empresa."]},
+  {h:"Analítica y ETL", l:["<b class='k'>ETL</b>: Extraer, Transformar, Cargar.","<b class='k'>Kinesis Data Streams</b>: ingesta en <b class='k'>tiempo real</b>. <b class='k'>Data Firehose</b>: ingesta <b class='k'>casi en tiempo real</b> hacia lagos/almacenes.","<b class='k'>S3</b>: lago de datos. <b class='k'>Redshift</b>: almacén de datos en columnas, SQL analítico a escala de petabytes.","<b class='k'>Glue</b>: ETL administrado; <b class='k'>Glue Data Catalog</b>: catálogo de metadatos.","<b class='k'>EMR</b>: macrodatos (Spark, Hadoop, Hive).","<b class='k'>QuickSight</b>: paneles e informes BI.","<b class='k'>OpenSearch Service</b>: búsqueda y análisis de registros."]}
+ ]},
+ {id:"m7", t:"7. Seguridad", cards:[
+  {h:"IAM", l:["Autenticación = quién eres. Autorización = qué puedes hacer.","Todo está <b class='k'>denegado por defecto</b>. Principio de <b class='k'>mínimo privilegio</b>.","Identidades: usuarios, grupos y roles. Las <b class='k'>políticas</b> definen los permisos."]},
+  {h:"Protección contra ataques", l:["<b class='k'>Shield Standard</b>: gratis, protección DDoS automática. <b class='k'>Shield Advanced</b>: de pago, diagnósticos y mitigación avanzada.","<b class='k'>WAF</b>: firewall de aplicaciones web con ACL web (bloquea IP, patrones de solicitud)."]},
+  {h:"Cifrado", l:["<b class='k'>En reposo</b>: datos almacenados. <b class='k'>En tránsito</b>: datos en movimiento (SSL/TLS).","<b class='k'>KMS</b>: crea y administra claves criptográficas; las claves nunca salen de KMS.","<b class='k'>ACM</b>: administra certificados SSL/TLS.","<b class='k'>Macie</b>: descubre datos sensibles en S3 con ML."]},
+  {h:"Detección y respuesta", l:["<b class='k'>Inspector</b>: evaluaciones automáticas de vulnerabilidades en EC2, contenedores y Lambda.","<b class='k'>GuardDuty</b>: detección de amenazas (IP maliciosas, anomalías, ML).","<b class='k'>Detective</b>: investiga la <b class='k'>causa raíz</b> tras detectar una amenaza.","<b class='k'>Security Hub</b>: vista centralizada de hallazgos de seguridad y cumplimiento."]}
+ ]},
+ {id:"m8", t:"8. Monitoreo, cumplimiento y gobernanza", cards:[
+  {h:"Monitoreo", l:["<b class='k'>CloudWatch</b>: métricas, alarmas, paneles y registros (logs) en tiempo real.","<b class='k'>CloudTrail</b>: registro de llamadas a la API: <b class='k'>quién</b> hizo <b class='k'>qué</b> y <b class='k'>cuándo</b>. Auditoría.","<b class='k'>X-Ray</b>: rastreo y depuración de aplicaciones."]},
+  {h:"Cumplimiento", l:["<b class='k'>Artifact</b>: informes de seguridad y cumplimiento de AWS bajo demanda, gratis.","<b class='k'>Config</b>: evalúa y audita configuraciones de recursos frente al estado deseado.","<b class='k'>Audit Manager</b>: recopila pruebas de auditoría automáticamente."]},
+  {h:"Gobernanza multicuenta", l:["<b class='k'>Organizations</b>: administra varias cuentas, <b class='k'>facturación consolidada</b>, políticas de control de servicios (<b class='k'>SCP</b>).","<b class='k'>Control Tower</b>: configura entornos multicuenta con reglas de gobernanza preconfiguradas.","<b class='k'>Service Catalog</b>: catálogo de recursos aprobados de autoservicio.","<b class='k'>License Manager</b>: administra licencias de software."]},
+  {h:"Herramienta Well-Architected: 6 pilares", l:["Excelencia operativa, Seguridad, Fiabilidad, Eficiencia del rendimiento, Optimización de costos, Sostenibilidad.","La herramienta es <b class='k'>gratuita</b> y evalúa cargas de trabajo según estos pilares."]}
+ ]},
+ {id:"m9", t:"9. Precios y facturación", cards:[
+  {h:"Conceptos de precios", l:["<b class='k'>Pago por uso</b>.","<b class='k'>Ahorro al comprometerse</b> (Savings Plans, RI).","<b class='k'>Más uso, menos costo</b> (precios escalonados).","Factores del costo: <b class='k'>cómputo, almacenamiento y transferencia de datos</b>."]},
+  {h:"Herramientas de costos", l:["<b class='k'>Panel de Facturación y Costos</b>: cargos, facturas, métodos de pago, previsiones.","<b class='k'>Budgets</b>: presupuestos y <b class='k'>alertas</b> al superar umbrales.","<b class='k'>Cost Explorer</b>: visualizar y analizar el gasto histórico, tendencias y recomendaciones de RI.","<b class='k'>Calculadora de precios</b>: <b class='k'>estimar</b> costos <b class='k'>antes</b> de implementar."]}
+ ]},
+ {id:"m10", t:"10. Migración y desarrollo", cards:[
+  {h:"Fases de migración", l:["<b class='k'>Evaluación</b>: caso empresarial → <b class='k'>Migration Evaluator</b>.","<b class='k'>Movilización</b>: <b class='k'>Application Discovery Service</b> (inventario y dependencias), <b class='k'>Migration Hub</b> (centro unificado, gratis).","<b class='k'>Migración y modernización</b>: <b class='k'>Application Migration Service</b>, <b class='k'>DMS</b>, DataSync, Transfer Family, Snow Family."]},
+  {h:"Las 7 R de la migración", l:["<b class='k'>Reubicar</b> (lift and shift de VM/contenedores a la nube).","<b class='k'>Realojar</b> (rehost): mover sin cambios.","<b class='k'>Redefinir plataforma</b> (replatform): optimizaciones menores.","<b class='k'>Refactorizar</b>: rediseñar con características nativas de la nube.","<b class='k'>Recomprar</b>: pasar a SaaS.","<b class='k'>Retener</b>: dejar en origen.","<b class='k'>Retirar</b>: eliminar lo que ya no se usa."]},
+  {h:"Bases de datos y datos", l:["<b class='k'>DMS</b>: migra bases de datos con poco tiempo de inactividad; homogénea y heterogénea.","<b class='k'>SCT</b>: convierte esquema y código de un motor a otro.","<b class='k'>DataSync</b>: transferencia en línea de grandes volúmenes (local ↔ S3/EFS).","<b class='k'>Transfer Family</b>: FTP/SFTP/FTPS hacia S3 y EFS.","<b class='k'>Snowball Edge</b>: migración <b class='k'>sin conexión</b> y cómputo periférico."]},
+  {h:"Servicios para desarrolladores", l:["<b class='k'>CodeBuild</b>: compila y prueba código.","<b class='k'>CodePipeline</b>: automatiza CI/CD.","<b class='k'>X-Ray</b>: rastreo de aplicaciones.","<b class='k'>AppSync</b>: API GraphQL administrada.","<b class='k'>Amplify</b>: apps web y móviles full-stack."]}
+ ]}
+];
+
+/* ===================== GLOSARIO (servicio -> descripción) ===================== */
+const G = [
+["EC2","Máquinas virtuales (instancias) en la nube. Servicio no administrado.","Cómputo"],
+["Auto Scaling","Agrega o quita instancias EC2 automáticamente según la demanda.","Cómputo"],
+["ELB","Reparte el tráfico entrante entre varios recursos (p. ej. instancias EC2).","Cómputo"],
+["Lambda","Ejecuta código en respuesta a eventos sin servidores; pagas por milisegundo.","Cómputo"],
+["ECS","Orquestación de contenedores simple e integrada con AWS.","Cómputo"],
+["EKS","Kubernetes administrado en AWS; más control y flexibilidad.","Cómputo"],
+["ECR","Registro (almacén) de imágenes de contenedor.","Cómputo"],
+["Fargate","Motor sin servidor para contenedores (ECS y EKS).","Cómputo"],
+["Elastic Beanstalk","Despliega y escala aplicaciones web subiendo solo el código.","Cómputo"],
+["AWS Batch","Ejecuta cargas de trabajo por lotes.","Cómputo"],
+["Lightsail","Servidores privados virtuales con precio mensual predecible.","Cómputo"],
+["Outposts","Infraestructura de AWS en tus instalaciones (híbrido).","Cómputo"],
+["SQS","Cola de mensajes para desacoplar componentes.","Mensajería"],
+["SNS","Notificaciones por SMS, correo y push (publicación/suscripción).","Mensajería"],
+["VPC","Red virtual aislada lógicamente dentro de AWS.","Redes"],
+["Internet Gateway","Conecta la VPC con internet.","Redes"],
+["NAT Gateway","Salida a internet de subredes privadas sin permitir conexiones entrantes.","Redes"],
+["Client VPN","VPN para trabajadores remotos.","Redes"],
+["Site-to-Site VPN","Conexión cifrada entre tu centro de datos y AWS.","Redes"],
+["Direct Connect","Conexión privada dedicada entre tu red y AWS.","Redes"],
+["PrivateLink","Conecta privadamente tu VPC a servicios sin usar internet.","Redes"],
+["ACL de red","Firewall a nivel de subred, sin estado.","Redes"],
+["Grupo de seguridad","Firewall a nivel de instancia, con estado.","Redes"],
+["Route 53","Servicio DNS y registro de dominios.","Redes"],
+["CloudFront","CDN: cachea contenido en ubicaciones periféricas.","Redes"],
+["Global Accelerator","Mejora disponibilidad y rendimiento usando la red global de AWS.","Redes"],
+["CloudFormation","Infraestructura como código mediante plantillas.","Redes"],
+["EBS","Volúmenes de bloque persistentes para EC2.","Almacenamiento"],
+["Almacén de instancias","Almacenamiento temporal en el host; se pierde al detener la instancia.","Almacenamiento"],
+["S3","Almacenamiento de objetos con durabilidad de 11 nueves.","Almacenamiento"],
+["S3 Glacier","Clases de archivado de bajo costo (Instant, Flexible, Deep Archive).","Almacenamiento"],
+["S3 Intelligent-Tiering","Mueve objetos entre niveles según su patrón de acceso.","Almacenamiento"],
+["EFS","Sistema de archivos NFS elástico y compartido para Linux.","Almacenamiento"],
+["FSx","Sistemas de archivos administrados: Windows, NetApp ONTAP, OpenZFS, Lustre.","Almacenamiento"],
+["Storage Gateway","Almacenamiento híbrido: conecta lo local con AWS.","Almacenamiento"],
+["AWS Backup","Panel único para administrar copias de seguridad.","Almacenamiento"],
+["RDS","Base de datos relacional administrada (varios motores).","Bases de datos"],
+["Aurora","Relacional compatible con MySQL/PostgreSQL, alto rendimiento.","Bases de datos"],
+["DynamoDB","NoSQL clave-valor y documentos, rápida y sin servidor.","Bases de datos"],
+["ElastiCache","Caché en memoria (Redis, Valkey, Memcached).","Bases de datos"],
+["DocumentDB","Base de documentos compatible con MongoDB.","Bases de datos"],
+["Neptune","Base de datos de grafos.","Bases de datos"],
+["Comprehend","Procesamiento de lenguaje natural: sentimiento, frases clave.","IA/ML"],
+["Transcribe","Convierte audio en texto.","IA/ML"],
+["Translate","Traducción de texto.","IA/ML"],
+["Kendra","Búsqueda inteligente empresarial con NLP.","IA/ML"],
+["Rekognition","Análisis de imágenes y video.","IA/ML"],
+["Textract","Extrae texto de documentos, formularios y tablas.","IA/ML"],
+["Lex","Chatbots de voz y texto.","IA/ML"],
+["Personalize","Recomendaciones personalizadas.","IA/ML"],
+["SageMaker AI","Crear, entrenar e implementar modelos de ML propios.","IA/ML"],
+["SageMaker JumpStart","Centro de ML con modelos fundacionales prediseñados.","IA/ML"],
+["Bedrock","Usar y adaptar modelos fundacionales vía servicio administrado.","IA/ML"],
+["Amazon Q","Asistente de IA generativa para la empresa.","IA/ML"],
+["Kinesis Data Streams","Ingesta de datos en tiempo real.","Analítica"],
+["Data Firehose","Ingesta casi en tiempo real hacia lagos y almacenes.","Analítica"],
+["Redshift","Almacén de datos en columnas a escala de petabytes.","Analítica"],
+["Glue","ETL administrado; su Data Catalog guarda metadatos.","Analítica"],
+["EMR","Macrodatos con Spark, Hadoop y Hive.","Analítica"],
+["QuickSight","Paneles e informes de inteligencia empresarial.","Analítica"],
+["OpenSearch Service","Búsqueda y análisis de registros.","Analítica"],
+["IAM","Identidades y permisos (usuarios, grupos, roles, políticas).","Seguridad"],
+["Shield","Protección contra DDoS (Standard gratis, Advanced de pago).","Seguridad"],
+["WAF","Firewall de aplicaciones web con ACL web.","Seguridad"],
+["KMS","Crea y administra claves de cifrado.","Seguridad"],
+["ACM","Administra certificados SSL/TLS.","Seguridad"],
+["Macie","Descubre datos sensibles en S3 con ML.","Seguridad"],
+["Inspector","Escaneo de vulnerabilidades en EC2, contenedores y Lambda.","Seguridad"],
+["GuardDuty","Detección inteligente de amenazas.","Seguridad"],
+["Detective","Investiga la causa raíz de incidentes de seguridad.","Seguridad"],
+["Security Hub","Vista centralizada de hallazgos de seguridad.","Seguridad"],
+["CloudWatch","Métricas, alarmas, paneles y logs.","Monitoreo"],
+["CloudTrail","Historial de llamadas a la API: quién, qué y cuándo.","Monitoreo"],
+["X-Ray","Rastreo y depuración de aplicaciones.","Monitoreo"],
+["Artifact","Informes de cumplimiento de AWS bajo demanda.","Gobernanza"],
+["Config","Audita y evalúa configuraciones de recursos.","Gobernanza"],
+["Audit Manager","Recolecta pruebas de auditoría automáticamente.","Gobernanza"],
+["Organizations","Administración multicuenta, SCP y facturación consolidada.","Gobernanza"],
+["Service Catalog","Catálogo de recursos aprobados de autoservicio.","Gobernanza"],
+["Control Tower","Entornos multicuenta con gobernanza preconfigurada.","Gobernanza"],
+["License Manager","Administra licencias de software.","Gobernanza"],
+["Well-Architected Tool","Evalúa cargas de trabajo según 6 pilares. Gratis.","Gobernanza"],
+["Budgets","Presupuestos con alertas por umbral.","Costos"],
+["Cost Explorer","Visualiza y analiza costos pasados y tendencias.","Costos"],
+["Calculadora de precios","Estima costos antes de implementar.","Costos"],
+["Migration Evaluator","Crea el caso empresarial de la migración (fase de evaluación).","Migración"],
+["Application Discovery Service","Descubre inventario y dependencias de servidores locales.","Migración"],
+["Migration Hub","Centro unificado y gratuito para seguir la migración.","Migración"],
+["Application Migration Service","Migra aplicaciones de servidores físicos/virtuales a AWS.","Migración"],
+["DMS","Migra bases de datos con poco tiempo de inactividad.","Migración"],
+["SCT","Convierte esquemas de base de datos entre motores.","Migración"],
+["DataSync","Transferencia en línea acelerada de datos a AWS.","Migración"],
+["Transfer Family","Transferencias por FTP/SFTP/FTPS a S3 y EFS.","Migración"],
+["Snowball Edge","Dispositivo físico para migración sin conexión y cómputo periférico.","Migración"],
+["CodeBuild","Compila código y ejecuta pruebas.","Desarrollo"],
+["CodePipeline","Automatiza canalizaciones CI/CD.","Desarrollo"],
+["AppSync","API GraphQL administrada.","Desarrollo"],
+["Amplify","Apps web y móviles full-stack.","Desarrollo"]
+];
+
+/* ===================== PREGUNTAS ===================== */
+/* q: pregunta, o: [opcion, motivo], c: indice correcto, m: modulo, e: explicacion */
+const Q = [
+{m:"m1",q:"Una empresa quiere dejar de comprar servidores por adelantado y pagar solo lo que consume. ¿Qué beneficio de la nube describe esto?",
+ o:[["Cambiar gastos fijos por gastos variables","Correcto: pasas de inversión inicial (CapEx) a pagar según el uso."],["Dejar de mantener centros de datos","Es un beneficio real, pero se refiere a no operar infraestructura física, no al modelo de pago."],["Globalización en minutos","Se refiere a desplegar en varias regiones rápidamente, no al modelo de pago."],["Economía de escala masiva","Habla de precios más bajos por el volumen agregado de AWS, no de pasar a pago por uso."]],c:0,e:"El pago por uso reemplaza la inversión fija por costos variables."},
+{m:"m1",q:"¿Cuál es la relación correcta entre región, zona de disponibilidad y centro de datos?",
+ o:[["Una AZ contiene varias regiones","Es al revés: la región contiene las AZ."],["Una región tiene 3 o más AZ y cada AZ tiene uno o más centros de datos","Correcto."],["Una región es un único centro de datos","Una región agrupa varias AZ y muchos centros de datos."],["Una AZ es un sitio de borde de CloudFront","Los sitios de borde son otra infraestructura, distinta de las AZ."]],c:1,e:"Región → AZ (mínimo 3) → uno o más centros de datos."},
+{m:"m1",q:"Una empresa debe guardar los datos de sus clientes europeos dentro de Europa por ley. ¿Qué factor de selección de región aplica?",
+ o:[["Proximidad","La proximidad busca baja latencia, no cumplir una ley."],["Precio","El precio no obliga a una ubicación legal."],["Cumplimiento","Correcto: las regulaciones de residencia de datos obligan a elegir una región concreta."],["Disponibilidad de características","Se trata de qué servicios existen en la región, no de normativas."]],c:2,e:"Cumplimiento: ciertas leyes exigen que los datos no salgan de un país o región."},
+{m:"m1",q:"Según el modelo de responsabilidad compartida, ¿quién es responsable de configurar los grupos de seguridad de las instancias EC2?",
+ o:[["AWS","AWS es responsable DE la nube (hardware, instalaciones), no de tu configuración."],["El cliente","Correcto: seguridad EN la nube incluye firewalls, IAM, datos y SO."],["Ambos por igual","No es compartido; la configuración de recursos es del cliente."],["El proveedor del hipervisor","El hipervisor lo gestiona AWS, pero no define tus reglas de red."]],c:1,e:"El cliente es responsable EN la nube; AWS lo es DE la nube."},
+{m:"m1",q:"¿Qué servicio permite replicar la infraestructura en otra cuenta de forma consistente mediante plantillas?",
+ o:[["AWS CloudFormation","Correcto: infraestructura como código."],["AWS Config","Config audita configuraciones, no las despliega."],["Amazon CloudWatch","Monitorea métricas, no aprovisiona."],["AWS Artifact","Es un portal de informes de cumplimiento."]],c:0,e:"CloudFormation aprovisiona recursos desde plantillas (IaC)."},
+{m:"m1",q:"¿Qué ofrece un modelo de implementación híbrido?",
+ o:[["Todo en AWS","Eso es implementación en la nube."],["Todo en el centro de datos propio","Eso es implementación en las instalaciones."],["Recursos en la nube y en las instalaciones trabajando en conjunto","Correcto."],["Solo contenedores","Es ajeno al modelo de implementación."]],c:2,e:"Híbrido combina nube e instalaciones, útil por requisitos reglamentarios."},
+
+{m:"m2",q:"Una aplicación necesita procesamiento intensivo de CPU, como modelado científico y servidores de videojuegos. ¿Qué familia de instancias conviene?",
+ o:[["Uso general","Es equilibrada, no especializada en CPU."],["Optimizadas para memoria","Son para grandes cantidades de datos en RAM."],["Optimizadas para almacenamiento","Son para E/S local de alto rendimiento."],["Optimizadas para cómputo","Correcto."]],c:3,e:"Cómputo: tareas con mucho procesamiento, HPC, juegos, modelado científico."},
+{m:"m2",q:"Una carga de trabajo es tolerante a fallos y quiere el menor costo posible, aceptando interrupciones. ¿Qué opción de compra es mejor?",
+ o:[["Instancias Spot","Correcto: hasta ~90 % de descuento, pero AWS puede reclamarlas."],["Instancias reservadas","Dan descuento por compromiso, pero menor que Spot."],["Hosts dedicados","Son los más caros; para cumplimiento o licencias."],["Bajo demanda","No es la más barata."]],c:0,e:"Spot usa capacidad sobrante con gran descuento."},
+{m:"m2",q:"Una empresa tiene un uso estable y predecible durante 3 años. ¿Qué opciones reducen el costo?",
+ o:[["Instancias Spot","No son apropiadas para cargas que no toleran interrupciones."],["Bajo demanda","Es la más cara a largo plazo."],["Instancias reservadas o Savings Plans","Correcto: descuentos por comprometerse 1-3 años."],["Instancias dedicadas","Aíslan hardware, no son la forma de ahorrar."]],c:2,e:"Uso predecible + compromiso = RI o Savings Plans."},
+{m:"m2",q:"¿Qué diferencia a la elasticidad de la escalabilidad?",
+ o:[["La elasticidad ajusta recursos automáticamente según la demanda","Correcto."],["La elasticidad solo es vertical","Puede ser horizontal; lo clave es lo automático."],["La elasticidad requiere aprovisionar manualmente","Eso va en contra de la elasticidad."],["Son exactamente lo mismo","La escalabilidad es la capacidad de crecer; la elasticidad añade ajustar arriba y abajo automáticamente."]],c:0,e:"Elasticidad = escalar y reducir automáticamente en tiempo real."},
+{m:"m2",q:"¿Qué servicio distribuye el tráfico entrante entre varias instancias EC2?",
+ o:[["Route 53","Es un DNS, no reparte carga entre instancias de la misma forma."],["Elastic Load Balancing","Correcto."],["Amazon SQS","Es una cola de mensajes."],["CloudFront","Es CDN para contenido en caché."]],c:1,e:"ELB es el punto único de contacto que reparte el tráfico."},
+{m:"m2",q:"Quieres ejecutar código en respuesta a eventos sin administrar servidores y pagar por milisegundo. ¿Qué usas?",
+ o:[["Amazon EC2","Requiere administrar instancias."],["AWS Lambda","Correcto: sin servidor y facturación por milisegundo."],["AWS Outposts","Lleva infraestructura a tus instalaciones."],["Amazon Lightsail","Son servidores privados virtuales."]],c:1,e:"Lambda ejecuta código por eventos (triggers)."},
+{m:"m2",q:"¿Qué servicio ejecuta contenedores sin que administres servidores?",
+ o:[["Amazon ECR","Solo almacena imágenes."],["Amazon EKS","Orquesta, pero por sí solo no elimina la gestión de nodos."],["AWS Fargate","Correcto: motor sin servidor para ECS y EKS."],["AWS Batch","Es para trabajos por lotes."]],c:2,e:"Fargate es la plataforma de alojamiento sin servidor para contenedores."},
+{m:"m2",q:"¿Cuál es la diferencia entre Amazon SQS y Amazon SNS?",
+ o:[["SQS notifica a usuarios; SNS almacena mensajes en cola","Está invertido."],["SQS almacena mensajes en una cola hasta procesarlos; SNS envía notificaciones","Correcto."],["Ambos son bases de datos","No lo son."],["SQS es DNS y SNS es CDN","Son Route 53 y CloudFront."]],c:1,e:"SQS = cola de mensajes; SNS = notificaciones SMS/correo/push."},
+{m:"m2",q:"Un desarrollador solo quiere subir su código web y que AWS gestione el aprovisionamiento, el escalado y el balanceo. ¿Qué servicio es?",
+ o:[["AWS Elastic Beanstalk","Correcto."],["AWS Outposts","Es infraestructura local de AWS."],["Amazon EC2","Tendrías que administrar todo tú."],["AWS CloudFormation","Despliega plantillas, no gestiona la app por ti."]],c:0,e:"Beanstalk simplifica el despliegue de aplicaciones web."},
+{m:"m2",q:"¿Por qué se dice que EC2 es un servicio no administrado?",
+ o:[["Porque AWS gestiona los parches del SO invitado","Eso lo hace el cliente."],["Porque el cliente debe realizar la administración y la configuración de seguridad","Correcto."],["Porque no tiene costo","EC2 se cobra."],["Porque solo funciona con Lambda","No tiene relación."]],c:1,e:"En EC2 tú administras SO, parches, seguridad y configuración."},
+
+{m:"m3",q:"¿Qué componente protege a nivel de subred y NO guarda estado?",
+ o:[["Grupo de seguridad","Actúa a nivel de instancia y sí guarda estado."],["ACL de red","Correcto."],["Internet Gateway","Conecta la VPC a internet, no filtra."],["AWS Shield","Protege contra DDoS."]],c:1,e:"La ACL de red es stateless y actúa en la subred."},
+{m:"m3",q:"Un grupo de seguridad permitió una solicitud entrante. ¿Qué pasa con la respuesta?",
+ o:[["Se bloquea hasta crear una regla de salida","Eso describiría un firewall sin estado."],["Se permite automáticamente porque guarda estado","Correcto."],["Depende de la ACL de red únicamente","La ACL actúa en la subred, aparte del comportamiento con estado del grupo."],["Se elimina el paquete","No es lo que ocurre."]],c:1,e:"Los grupos de seguridad son con estado: la respuesta a tráfico permitido sale sin nueva regla."},
+{m:"m3",q:"Quieres una subred donde esté la base de datos de clientes, sin acceso desde internet. ¿Qué tipo de subred?",
+ o:[["Subred privada","Correcto."],["Subred pública","Tendría ruta hacia internet."],["Ubicación periférica","No es un tipo de subred."],["Región","Es un área geográfica."]],c:0,e:"Subredes privadas para bases de datos; públicas para sitios web."},
+{m:"m3",q:"Una oficina necesita una conexión privada y dedicada (no por internet público) con AWS. ¿Qué servicio?",
+ o:[["AWS Direct Connect","Correcto."],["AWS Client VPN","Es para usuarios remotos individuales."],["Amazon Route 53","Es DNS."],["Amazon CloudFront","Es CDN."]],c:0,e:"Direct Connect = conexión privada dedicada."},
+{m:"m3",q:"Quieres que las instancias de una subred privada descarguen actualizaciones de internet sin que internet pueda iniciar conexiones hacia ellas.",
+ o:[["Internet Gateway","Permitiría tráfico en ambos sentidos para recursos públicos."],["Puerta de enlace NAT","Correcto."],["AWS PrivateLink","Conecta servicios de forma privada, no da salida general a internet."],["AWS WAF","Filtra solicitudes web."]],c:1,e:"NAT Gateway: salida permitida, entrada iniciada desde fuera no."},
+{m:"m3",q:"¿Qué servicio reduce la latencia cacheando imágenes y videos en ubicaciones periféricas?",
+ o:[["Amazon CloudFront","Correcto: es una CDN."],["Amazon Route 53","Resuelve DNS."],["AWS Direct Connect","Conexión dedicada."],["Amazon VPC","Red aislada."]],c:0,e:"CloudFront entrega contenido desde el borde."},
+{m:"m3",q:"¿Qué servicio gestiona nombres de dominio y registros DNS?",
+ o:[["AWS Global Accelerator","Mejora rutas de red, no gestiona dominios."],["Amazon CloudFront","Es CDN."],["Amazon Route 53","Correcto."],["AWS Site-to-Site VPN","Es una VPN."]],c:2,e:"Route 53 es el DNS de AWS."},
+
+{m:"m4",q:"Datos temporales como cachés deben usar almacenamiento que se pierda al detener la instancia. ¿Cuál es?",
+ o:[["Amazon EBS","Es persistente."],["Almacén de instancias EC2","Correcto: se pierde al detener o terminar."],["Amazon S3","Es duradero."],["Amazon EFS","Es persistente y compartido."]],c:1,e:"El almacén de instancias es efímero."},
+{m:"m4",q:"¿Qué guardan las instantáneas progresivas de EBS después de la primera?",
+ o:[["Una copia completa del volumen","Eso sería una copia completa, no progresiva."],["Solo los bloques modificados desde la última instantánea","Correcto."],["Solo los metadatos","Guardan datos de bloque."],["Nada, se guardan en la instancia","Se almacenan de forma independiente de la instancia."]],c:1,e:"Son incrementales: más pequeñas y rápidas."},
+{m:"m4",q:"Quieres archivar datos por 7-10 años al menor costo, con recuperación de ~12 horas aceptable.",
+ o:[["S3 Standard","Es la más cara para esto."],["S3 Standard-IA","Más cara que el archivo profundo."],["S3 Glacier Deep Archive","Correcto."],["S3 Express One Zone","Está pensada para latencia mínima."]],c:2,e:"Deep Archive es la clase de menor costo para retención a largo plazo."},
+{m:"m4",q:"No conoces los patrones de acceso a tus datos o cambian con el tiempo. ¿Qué clase S3 conviene?",
+ o:[["S3 Intelligent-Tiering","Correcto: mueve objetos automáticamente."],["S3 One Zone-IA","Es para datos poco accedidos y recreables."],["Glacier Deep Archive","Exige recuperaciones lentas."],["S3 Outposts","Es para residencia local de datos."]],c:0,e:"Intelligent-Tiering optimiza costos según el acceso real."},
+{m:"m4",q:"Varias instancias EC2 Linux deben compartir el mismo sistema de archivos que escala automáticamente. ¿Qué servicio?",
+ o:[["Amazon EBS","Se asocia normalmente a una instancia."],["Amazon EFS","Correcto: NFS compartido y elástico."],["Instance store","Es local y temporal."],["AWS Snowball","Es para migración física."]],c:1,e:"EFS usa NFS y se escala a petabytes."},
+{m:"m4",q:"Una empresa necesita un sistema de archivos Windows compartido totalmente administrado.",
+ o:[["Amazon FSx para Windows File Server","Correcto."],["Amazon S3","Es almacenamiento de objetos."],["Amazon EFS","Pensado para Linux (NFS)."],["Amazon FSx para Lustre","Es para alto rendimiento: HPC y ML."]],c:0,e:"FSx for Windows se basa en Windows Server."},
+{m:"m4",q:"Por defecto, ¿cómo están los objetos recién subidos a un bucket de S3?",
+ o:[["Públicos","S3 es privado por defecto."],["Privados","Correcto."],["Públicos para la región","No existe tal valor por defecto."],["Cifrados con clave pública","No define si son públicos."]],c:1,e:"Debes conceder permisos explícitamente."},
+{m:"m4",q:"¿Qué permite a aplicaciones locales usar S3 como si fuera un servidor de archivos con caché local?",
+ o:[["Amazon S3 File Gateway","Correcto."],["AWS Backup","Centraliza copias de seguridad."],["Amazon Redshift","Es un almacén de datos."],["Amazon EBS","Es almacenamiento de bloque de EC2."]],c:0,e:"Storage Gateway / File Gateway integra lo local con S3."},
+
+{m:"m5",q:"¿Qué servicio es una base de datos NoSQL clave-valor totalmente administrada con rendimiento rápido y predecible?",
+ o:[["Amazon RDS","Es relacional."],["Amazon DynamoDB","Correcto."],["Amazon Redshift","Es almacén de datos."],["Amazon Neptune","Es de grafos."]],c:1,e:"DynamoDB: NoSQL, esquema flexible y escala sin complicaciones."},
+{m:"m5",q:"Una red social necesita analizar relaciones complejas entre usuarios (amigos, conexiones).",
+ o:[["Amazon Neptune","Correcto: base de datos de grafos."],["Amazon RDS","Las relaciones complejas no son su punto fuerte."],["Amazon ElastiCache","Es caché en memoria."],["Amazon DocumentDB","Almacena documentos JSON."]],c:0,e:"Neptune maneja datos altamente conectados."},
+{m:"m5",q:"¿Qué servicio acelera una aplicación guardando en RAM sesiones y resultados frecuentes?",
+ o:[["Amazon Aurora","Es relacional."],["Amazon ElastiCache","Correcto."],["Amazon S3","Es almacenamiento de objetos."],["AWS Backup","Hace copias de seguridad."]],c:1,e:"ElastiCache: Redis, Valkey o Memcached."},
+{m:"m5",q:"¿Qué servicio es compatible con MongoDB para datos JSON y esquemas dinámicos?",
+ o:[["Amazon DocumentDB","Correcto."],["Amazon Aurora","Es compatible con MySQL/PostgreSQL."],["Amazon Redshift","Es analítico."],["Amazon Neptune","Es de grafos."]],c:0,e:"DocumentDB es la opción compatible con MongoDB."},
+{m:"m5",q:"¿Qué tareas gestiona AWS en Amazon RDS?",
+ o:[["Diseño del esquema y consultas","Eso es del cliente."],["Copias de seguridad, parches y aprovisionamiento de hardware","Correcto."],["Las reglas de IAM de tu empresa","Son responsabilidad del cliente."],["Los datos de tus aplicaciones","Son tuyos."]],c:1,e:"RDS elimina la administración de rutina de la base."},
+{m:"m5",q:"¿Qué servicio centraliza y automatiza las copias de seguridad de EBS, EFS y varias bases de datos?",
+ o:[["AWS Config","Audita configuraciones."],["AWS Backup","Correcto."],["AWS DataSync","Transfiere datos."],["Amazon Inspector","Busca vulnerabilidades."]],c:1,e:"AWS Backup ofrece un panel único."},
+
+{m:"m6",q:"Necesitas convertir grabaciones de llamadas de clientes en texto.",
+ o:[["Amazon Transcribe","Correcto."],["Amazon Translate","Traduce texto, no transcribe audio."],["Amazon Comprehend","Analiza texto ya existente."],["Amazon Polly","Hace lo contrario: genera voz a partir de texto."]],c:0,e:"Transcribe = audio a texto."},
+{m:"m6",q:"¿Qué servicio extrae texto escrito a mano y tablas de formularios?",
+ o:[["Amazon Rekognition","Analiza objetos, personas y escenas."],["Amazon Textract","Correcto."],["Amazon Kendra","Es búsqueda empresarial."],["Amazon Lex","Es para chatbots."]],c:1,e:"Textract extrae texto de documentos y formularios."},
+{m:"m6",q:"Quieres un chatbot con interfaz de voz y texto.",
+ o:[["Amazon Personalize","Es para recomendaciones."],["Amazon Comprehend","Analiza el sentimiento del texto."],["Amazon Lex","Correcto."],["Amazon Kendra","Busca información en contenido."]],c:2,e:"Lex usa NLU y ASR."},
+{m:"m6",q:"Una empresa quiere crear, entrenar e implementar sus propios modelos de ML sin gestionar infraestructura.",
+ o:[["Amazon SageMaker AI","Correcto."],["Amazon Rekognition","Es un servicio prediseñado."],["Amazon Translate","Es un servicio prediseñado."],["AWS Glue","Es ETL."]],c:0,e:"SageMaker AI está en el nivel 2 de ML."},
+{m:"m6",q:"¿Qué servicio permite usar modelos fundacionales de Amazon y otras empresas mediante un servicio administrado?",
+ o:[["Amazon Bedrock","Correcto."],["Amazon Redshift","Es un almacén de datos."],["Amazon Textract","Extrae texto."],["Amazon QuickSight","Crea paneles."]],c:0,e:"Bedrock sirve para adaptar e implementar FM."},
+{m:"m6",q:"¿Qué servicio de analítica realiza ingesta de datos en TIEMPO REAL de sensores y aplicaciones?",
+ o:[["Amazon Data Firehose","Es casi en tiempo real."],["Amazon Kinesis Data Streams","Correcto."],["Amazon Redshift","Es un almacén de datos."],["Amazon EMR","Procesa macrodatos."]],c:1,e:"Streams = tiempo real; Firehose = casi en tiempo real."},
+{m:"m6",q:"¿Qué servicio es un almacén de datos con almacenamiento en columnas para consultas SQL complejas?",
+ o:[["Amazon Redshift","Correcto."],["Amazon DynamoDB","Es NoSQL de baja latencia."],["Amazon OpenSearch Service","Es búsqueda de texto y registros."],["Amazon ElastiCache","Es caché."]],c:0,e:"Redshift se usa para analítica a escala de petabytes."},
+{m:"m6",q:"Quieres crear paneles e informes interactivos para usuarios no técnicos.",
+ o:[["AWS Glue","Prepara datos."],["Amazon QuickSight","Correcto."],["Amazon Kinesis","Ingiere datos."],["Amazon EMR","Procesa macrodatos."]],c:1,e:"QuickSight es la herramienta de BI."},
+
+{m:"m7",q:"¿Cómo se llama el principio de dar a una identidad solo los permisos necesarios y nada más?",
+ o:[["Defensa en profundidad","No aparece con esa definición en los apuntes."],["Mínimo privilegio","Correcto."],["Responsabilidad compartida","Define quién se encarga de qué entre AWS y el cliente."],["Alta disponibilidad","No es un principio de permisos."]],c:1,e:"En IAM todo está denegado por defecto y se concede solo lo necesario."},
+{m:"m7",q:"¿Qué servicio protege automáticamente y sin costo contra los ataques DDoS más comunes?",
+ o:[["AWS Shield Standard","Correcto."],["AWS Shield Advanced","Es de pago."],["Amazon Macie","Descubre datos sensibles en S3."],["AWS KMS","Gestiona claves de cifrado."]],c:0,e:"Shield Standard es gratuito."},
+{m:"m7",q:"¿Qué servicio bloquea solicitudes web maliciosas por dirección IP mediante una ACL web?",
+ o:[["AWS WAF","Correcto."],["Amazon GuardDuty","Detecta amenazas, no filtra solicitudes web."],["Amazon Inspector","Evalúa vulnerabilidades."],["AWS Config","Audita configuraciones."]],c:0,e:"WAF es un firewall de aplicaciones web."},
+{m:"m7",q:"¿Qué servicio administra los certificados SSL/TLS para cifrar datos en tránsito?",
+ o:[["AWS KMS","Gestiona claves de cifrado, no certificados SSL/TLS."],["AWS Certificate Manager","Correcto."],["Amazon Macie","Descubre datos sensibles."],["AWS Artifact","Da acceso a informes."]],c:1,e:"ACM centraliza los certificados SSL/TLS."},
+{m:"m7",q:"¿Qué servicio descubre información confidencial almacenada en S3 con machine learning?",
+ o:[["Amazon Inspector","Evalúa vulnerabilidades."],["Amazon Macie","Correcto."],["Amazon GuardDuty","Detecta amenazas en cuentas y red."],["AWS Security Hub","Agrega hallazgos de seguridad."]],c:1,e:"Macie protege datos sensibles en reposo en S3."},
+{m:"m7",q:"Quieres evaluar vulnerabilidades de software en instancias EC2, contenedores y funciones Lambda.",
+ o:[["Amazon Inspector","Correcto."],["Amazon Detective","Investiga causas raíz."],["AWS WAF","Es un firewall web."],["AWS CloudTrail","Registra llamadas a la API."]],c:0,e:"Inspector ejecuta evaluaciones automáticas."},
+{m:"m7",q:"GuardDuty detectó una amenaza. ¿Qué servicio investiga la causa raíz con visualizaciones interactivas?",
+ o:[["Amazon Detective","Correcto."],["Amazon Inspector","Busca vulnerabilidades."],["AWS Shield","Protege contra DDoS."],["Amazon Macie","Protege datos sensibles."]],c:0,e:"Detective analiza el origen del incidente."},
+{m:"m7",q:"¿Qué servicio reúne los hallazgos de varios servicios de seguridad en una sola vista?",
+ o:[["AWS Security Hub","Correcto."],["AWS Organizations","Administra cuentas."],["Amazon CloudWatch","Es monitoreo."],["AWS KMS","Gestiona claves."]],c:0,e:"Security Hub agrega hallazgos de AWS y socios."},
+
+{m:"m8",q:"¿Qué servicio permite saber QUIÉN hizo una llamada a la API y CUÁNDO?",
+ o:[["Amazon CloudWatch","Monitorea métricas y logs."],["AWS CloudTrail","Correcto."],["AWS Config","Evalúa configuraciones."],["Amazon Inspector","Evalúa vulnerabilidades."]],c:1,e:"CloudTrail registra la actividad de usuarios y uso de API."},
+{m:"m8",q:"¿Qué servicio muestra métricas de uso de recursos y permite crear alarmas?",
+ o:[["AWS CloudTrail","Registra llamadas a la API."],["Amazon CloudWatch","Correcto."],["AWS Artifact","Da informes de cumplimiento."],["AWS Organizations","Administra cuentas."]],c:1,e:"CloudWatch: métricas, alarmas, paneles y registros."},
+{m:"m8",q:"¿Dónde descargas informes de cumplimiento de AWS (como SOC) bajo demanda?",
+ o:[["AWS Artifact","Correcto."],["AWS Config","Evalúa tus recursos."],["AWS Audit Manager","Recopila pruebas de auditoría de tu uso de AWS."],["Amazon Macie","Descubre datos sensibles."]],c:0,e:"Artifact da acceso gratuito a informes y acuerdos."},
+{m:"m8",q:"¿Qué servicio evalúa si las configuraciones de tus recursos cumplen el estado deseado?",
+ o:[["AWS Config","Correcto."],["AWS Budgets","Controla gasto."],["AWS Service Catalog","Ofrece catálogos de recursos."],["AWS X-Ray","Rastrea aplicaciones."]],c:0,e:"Config audita y evalúa configuraciones."},
+{m:"m8",q:"¿Qué servicio permite aplicar SCP y consolidar la facturación de varias cuentas?",
+ o:[["AWS Control Tower","Configura entornos multicuenta con gobernanza, pero el servicio base de SCP y facturación consolidada es otro."],["AWS Organizations","Correcto."],["AWS License Manager","Gestiona licencias."],["AWS IAM","Administra identidades dentro de una cuenta."]],c:1,e:"Organizations centraliza cuentas, políticas y facturación."},
+{m:"m8",q:"¿Cuáles son los 6 pilares de la Herramienta Well-Architected?",
+ o:[["Excelencia operativa, seguridad, fiabilidad, eficiencia del rendimiento, optimización de costos y sostenibilidad","Correcto."],["Seguridad, redes, cómputo, almacenamiento, bases de datos y costos","Son categorías de servicios, no pilares."],["Disponibilidad, escalabilidad, latencia, durabilidad, costo y soporte","No es la lista oficial."],["IAM, VPC, EC2, S3, RDS y Lambda","Son servicios."]],c:0,e:"Los pilares guían la revisión de arquitecturas."},
+{m:"m8",q:"Quieres un catálogo de recursos aprobados de autoservicio para tus equipos.",
+ o:[["AWS Service Catalog","Correcto."],["AWS Control Tower","Aplica reglas de gobernanza multicuenta."],["AWS Artifact","Da informes de cumplimiento."],["AWS License Manager","Gestiona licencias."]],c:0,e:"Service Catalog facilita encontrar y desplegar recursos aprobados."},
+
+{m:"m9",q:"¿Qué servicio envía alertas cuando los costos superan un umbral definido?",
+ o:[["AWS Budgets","Correcto."],["AWS Cost Explorer","Visualiza el gasto, pero la alerta por umbral es de Budgets."],["Calculadora de precios de AWS","Estima costos antes de desplegar."],["AWS Artifact","Es de cumplimiento."]],c:0,e:"Budgets establece presupuestos y alertas."},
+{m:"m9",q:"Quieres ESTIMAR el costo de una arquitectura ANTES de implementarla.",
+ o:[["Calculadora de precios de AWS","Correcto."],["AWS Cost Explorer","Analiza costos históricos."],["AWS Budgets","Controla el gasto en curso."],["AWS Organizations","Consolida la facturación."]],c:0,e:"La calculadora planifica costos con base en configuraciones."},
+{m:"m9",q:"Quieres analizar tendencias históricas de gasto e identificar ahorros.",
+ o:[["Calculadora de precios","Estima costos futuros de nuevas cargas."],["AWS Cost Explorer","Correcto."],["AWS Config","Es de configuraciones."],["AWS Control Tower","Es de gobernanza."]],c:1,e:"Cost Explorer visualiza y analiza costos y uso."},
+{m:"m9",q:"¿Cuáles son los principales factores que determinan el costo en AWS?",
+ o:[["Cómputo, almacenamiento y transferencia de datos","Correcto."],["Solo el número de usuarios IAM","IAM no tiene costo."],["La cantidad de regiones disponibles","No determina tu costo directamente."],["El tipo de AMI únicamente","Influye en parte, pero no es el factor principal."]],c:0,e:"Son los tres factores de costo clave."},
+{m:"m9",q:"¿Qué ventaja de precios ofrece AWS cuanto más uso hay en ciertos servicios?",
+ o:[["Precios escalonados: cuanto más usas, menos pagas por unidad","Correcto."],["Precio fijo","No cambia con el uso."],["Precios más altos por volumen","Es al revés."],["Pago anticipado obligatorio","No es obligatorio."]],c:0,e:"Más uso, menos dinero."},
+
+{m:"m10",q:"En la fase de EVALUACIÓN de la migración, ¿qué servicio ayuda a crear el caso empresarial?",
+ o:[["Migration Evaluator","Correcto."],["Application Migration Service","Pertenece a la fase de migración."],["AWS DMS","Migra bases de datos."],["AWS Snowball Edge","Es transferencia física."]],c:0,e:"Migration Evaluator proyecta costos y escenarios."},
+{m:"m10",q:"¿Qué servicio descubre inventario y dependencias de servidores locales para planificar la migración?",
+ o:[["AWS Application Discovery Service","Correcto."],["AWS Transfer Family","Transfiere archivos."],["AWS DataSync","Transfiere datos."],["AWS Organizations","Administra cuentas."]],c:0,e:"Corresponde a la fase de movilización."},
+{m:"m10",q:"Una empresa mueve sus aplicaciones a AWS sin cambios, para cumplir un plan en poco tiempo. ¿Qué estrategia es?",
+ o:[["Refactorizar","Implica rediseñar la aplicación."],["Realojar (rehost)","Correcto."],["Recomprar","Pasa a un SaaS."],["Retirar","Elimina aplicaciones."]],c:1,e:"Realojar mueve las aplicaciones sin cambios."},
+{m:"m10",q:"Una empresa pasa de su CRM con licencia a un SaaS. ¿Qué estrategia de las 7 R es?",
+ o:[["Recomprar","Correcto."],["Retener","Dejar la aplicación donde está."],["Reubicar","Mueve VMs o contenedores tal cual."],["Redefinir la plataforma","Hace optimizaciones menores en la nube."]],c:0,e:"Recomprar = cambiar a un modelo SaaS."},
+{m:"m10",q:"Migrarás de Oracle a PostgreSQL (motor distinto). ¿Qué servicio convierte el esquema?",
+ o:[["AWS SCT","Correcto."],["AWS DMS","Migra los datos y replica cambios, pero la conversión de esquema la hace SCT."],["AWS Snowball","Mueve datos físicamente."],["AWS Backup","Hace copias de seguridad."]],c:0,e:"SCT convierte esquemas y código; DMS migra los datos."},
+{m:"m10",q:"No hay buena conexión a internet y debes migrar varios petabytes. ¿Qué usas?",
+ o:[["AWS DataSync","Es transferencia en línea."],["AWS Snowball Edge","Correcto: migración sin conexión."],["AWS Transfer Family","Usa protocolos de archivos por red."],["Amazon Route 53","Es DNS."]],c:1,e:"Snowball Edge es un dispositivo físico para migración offline."},
+{m:"m10",q:"¿Qué servicio automatiza las fases de compilación, prueba e implementación (CI/CD)?",
+ o:[["AWS CodePipeline","Correcto."],["AWS X-Ray","Rastrea aplicaciones."],["AWS AppSync","Crea APIs GraphQL."],["AWS Amplify","Crea apps full-stack."]],c:0,e:"CodePipeline orquesta el flujo de lanzamiento."}
+];
+
+/* ===================== UTILIDADES ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const qid = q => q.q;
+
+/* ===================== NAVEGACION ===================== */
+$$("nav button").forEach(b => b.onclick = () => {
+  $$("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["estudio","glosario","tarjetas","quiz"].forEach(id => $("#"+id).classList.toggle("hide", id !== b.dataset.v));
+  window.scrollTo(0,0);
+});
+
+/* ===================== ESTUDIO ===================== */
+let modActual = MODULOS[0].id;
+function renderEstudio(){
+  const el = $("#estudio");
+  const tabs = MODULOS.map(m => `<button class="chip ${m.id===modActual?'on':''}" data-m="${m.id}">${m.t}</button>`).join("");
+  const mod = MODULOS.find(m => m.id === modActual);
+  const body = mod.cards.map(c => `<div class="card"><h3>${c.h}</h3><ul>${c.l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+  el.innerHTML = `<div class="tabs">${tabs}</div>${body}`;
+  el.querySelectorAll(".chip").forEach(c => c.onclick = () => { modActual = c.dataset.m; renderEstudio(); window.scrollTo(0,0); });
+}
+renderEstudio();
+
+/* ===================== GLOSARIO ===================== */
+function renderGlosario(filtro=""){
+  const el = $("#glosario");
+  const f = filtro.toLowerCase();
+  const rows = G.filter(r => r.join(" ").toLowerCase().includes(f))
+    .map(r => `<tr><td><b class="k">${r[0]}</b></td><td>${r[1]}</td><td class="mut">${r[2]}</td></tr>`).join("");
+  el.innerHTML = `<input type="search" id="gs" placeholder="Buscar servicio, categoría o descripción..." value="${filtro}">
+    <div class="card"><table><tr><th>Servicio</th><th>Para qué sirve</th><th>Categoría</th></tr>${rows || '<tr><td colspan="3">Sin resultados</td></tr>'}</table></div>`;
+  const inp = $("#gs"); inp.oninput = () => { const p = inp.selectionStart; renderGlosario(inp.value); const n=$("#gs"); n.focus(); n.setSelectionRange(p,p); };
+}
+renderGlosario();
+
+/* ===================== TARJETAS ===================== */
+let fc = { deck: shuffle(G), i: 0, back: false };
+function renderTarjetas(){
+  const el = $("#tarjetas");
+  const c = fc.deck[fc.i];
+  el.innerHTML = `
+    <div class="row" style="margin-bottom:10px"><span class="mut">Tarjeta ${fc.i+1} de ${fc.deck.length}. Toca la tarjeta para ver la respuesta.</span><span class="sp"></span>
+      <button class="btn sec" id="fcs">Mezclar</button></div>
+    <div class="card flash ${fc.back?'back':''}" id="fcc">${fc.back ? c[1]+'<br><span class="mut">'+c[2]+'</span>' : '<b>'+c[0]+'</b><br><span class="mut">¿Qué hace este servicio?</span>'}</div>
+    <div class="row"><button class="btn sec" id="fcp">← Anterior</button><span class="sp"></span><button class="btn" id="fcn">Siguiente →</button></div>`;
+  $("#fcc").onclick = () => { fc.back = !fc.back; renderTarjetas(); };
+  $("#fcn").onclick = () => { fc.i = (fc.i+1) % fc.deck.length; fc.back = false; renderTarjetas(); };
+  $("#fcp").onclick = () => { fc.i = (fc.i-1+fc.deck.length) % fc.deck.length; fc.back = false; renderTarjetas(); };
+  $("#fcs").onclick = () => { fc = { deck: shuffle(G), i: 0, back: false }; renderTarjetas(); };
+}
+renderTarjetas();
+
+/* ===================== QUIZ ===================== */
+let hist = load("aws_hist", {});   // {pregunta: {ok:n, bad:n}}
+let qz = null;
+
+function renderQuizMenu(){
+  const el = $("#quiz");
+  const total = Object.values(hist).reduce((a,x)=>a+x.ok+x.bad,0);
+  const oks = Object.values(hist).reduce((a,x)=>a+x.ok,0);
+  const falladas = Q.filter(q => hist[qid(q)] && hist[qid(q)].bad > 0 && hist[qid(q)].last === "bad").length;
+  const mods = MODULOS.map(m => `<option value="${m.id}">${m.t} (${Q.filter(q=>q.m===m.id).length})</option>`).join("");
+  el.innerHTML = `
+    <div class="card"><h3>Practica con preguntas</h3>
+      <p>Cada respuesta te indica si acertaste. Si fallas, ves por qué tu opción es incorrecta y cuál es la correcta.</p>
+      <div class="stat">Banco: ${Q.length} preguntas</div>
+      <div class="stat">Respondidas: ${total}</div>
+      <div class="stat">Aciertos históricos: ${total? Math.round(100*oks/total):0}%</div>
+      <div class="stat">Por repasar: ${falladas}</div>
+      <div class="row" style="margin-top:12px">
+        <label>Módulo: <select id="qmod"><option value="all">Todos los módulos</option>${mods}</select></label>
+        <label>Cantidad: <select id="qn"><option>10</option><option>20</option><option>30</option><option value="999">Todas</option></select></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="qstart">Empezar</button>
+        <button class="btn sec" id="qrev" ${falladas?'':'disabled'}>Repasar solo las falladas (${falladas})</button>
+        <button class="btn sec" id="qreset">Borrar progreso</button>
+      </div></div>`;
+  $("#qstart").onclick = () => {
+    const m = $("#qmod").value, n = +$("#qn").value;
+    let pool = Q.filter(q => m==="all" || q.m===m);
+    startQuiz(shuffle(pool).slice(0,n));
+  };
+  $("#qrev").onclick = () => startQuiz(shuffle(Q.filter(q => hist[qid(q)] && hist[qid(q)].last==="bad")));
+  $("#qreset").onclick = () => { if (confirm("¿Borrar todo tu progreso?")) { hist = {}; save("aws_hist", hist); renderQuizMenu(); } };
+}
+
+function startQuiz(list){
+  if (!list.length){ alert("No hay preguntas para esa selección."); return; }
+  qz = { list: list.map(q => ({ q, opts: shuffle(q.o.map((x,i)=>({t:x[0], r:x[1], ok:i===q.c}))) })), i:0, score:0, ans:null, fails:[] };
+  renderQ();
+}
+
+function renderQ(){
+  const el = $("#quiz");
+  const cur = qz.list[qz.i];
+  const pct = Math.round(100*qz.i/qz.list.length);
+  const modName = MODULOS.find(m=>m.id===cur.q.m).t;
+  const letters = "ABCD";
+  const opts = cur.opts.map((o,i) => {
+    let cls = "opt", extra = "";
+    if (qz.ans !== null){
+      if (o.ok){ cls += " ok"; extra = `<div class="why">✔ ${o.r}</div>`; }
+      else if (i === qz.ans){ cls += " bad"; extra = `<div class="why">✘ ${o.r}</div>`; }
+    }
+    return `<button class="${cls}" data-i="${i}" ${qz.ans!==null?'disabled':''}><b>${letters[i]}.</b> ${o.t}${extra}</button>`;
+  }).join("");
+  let fb = "";
+  if (qz.ans !== null){
+    const good = cur.opts[qz.ans].ok;
+    const right = cur.opts.find(o=>o.ok);
+    fb = good
+      ? `<div class="fb ok"><b>¡Correcto!</b> ${cur.q.e}</div>`
+      : `<div class="fb bad"><b>Incorrecto.</b> Elegiste: «${cur.opts[qz.ans].t}».<br><b>Por qué falló:</b> ${cur.opts[qz.ans].r}<br><b>Respuesta correcta:</b> ${right.t}<br><b>Recuerda:</b> ${cur.q.e}</div>`;
+  }
+  el.innerHTML = `
+    <div class="row"><span class="mut">Pregunta ${qz.i+1} de ${qz.list.length} · ${modName}</span><span class="sp"></span><span class="mut">Aciertos: ${qz.score}</span></div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    <div class="card"><h3 style="color:var(--txt)">${cur.q.q}</h3>${opts}${fb}
+      <div class="row" style="margin-top:14px"><button class="btn sec" id="qexit">Salir</button><span class="sp"></span>
+      <button class="btn" id="qnext" ${qz.ans===null?'disabled':''}>${qz.i+1===qz.list.length?'Ver resultado':'Siguiente →'}</button></div></div>`;
+  el.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.i));
+  $("#qnext").onclick = () => { qz.i++; qz.ans = null; qz.i < qz.list.length ? renderQ() : renderResult(); window.scrollTo(0,0); };
+  $("#qexit").onclick = () => { qz = null; renderQuizMenu(); };
+}
+
+function answer(i){
+  if (qz.ans !== null) return;
+  qz.ans = i;
+  const cur = qz.list[qz.i];
+  const good = cur.opts[i].ok;
+  const h = hist[qid(cur.q)] || {ok:0, bad:0};
+  if (good){ h.ok++; h.last = "ok"; qz.score++; } else { h.bad++; h.last = "bad"; qz.fails.push({cur, chosen:i}); }
+  hist[qid(cur.q)] = h; save("aws_hist", hist);
+  renderQ();
+}
+
+function renderResult(){
+  const el = $("#quiz");
+  const n = qz.list.length, p = Math.round(100*qz.score/n);
+  const aprobado = p >= 70;
+  const fails = qz.fails.map(f => {
+    const right = f.cur.opts.find(o=>o.ok);
+    return `<div class="card"><b>${f.cur.q.q}</b>
+      <div class="fb bad" style="margin-top:8px">Tu respuesta: ${f.cur.opts[f.chosen].t}<br><b>Por qué falló:</b> ${f.cur.opts[f.chosen].r}</div>
+      <div class="fb ok" style="margin-top:8px">Correcta: ${right.t}<br>${f.cur.q.e}</div></div>`;
+  }).join("");
+  el.innerHTML = `
+    <div class="card"><h3>Resultado: ${qz.score} / ${n} (${p}%)</h3>
+      <p>${aprobado ? "Buen resultado. En el examen real la nota de aprobación es 700 de 1000, aproximadamente 70 %." : "Aún por debajo del 70 %. Repasa los módulos donde fallaste y vuelve a intentarlo."}</p>
+      <div class="row"><button class="btn" id="qagain">Volver al menú</button></div></div>
+    ${qz.fails.length ? `<h3 style="color:var(--acc)">Revisa tus errores</h3>${fails}` : ""}`;
+  $("#qagain").onclick = () => { qz = null; renderQuizMenu(); };
+}
+renderQuizMenu();
+</script>
+</body>
+</html>
