@@ -28,14 +28,14 @@ flowchart LR
         BP["📜 Bucket policy<br/>s3:GetObject público"] -.-> S3
     end
     DEV["👨‍💻 Desarrollador"] -->|"git push"| GH["GitHub<br/>repositorio + GitHub Actions (CI)"]
-    DEV -->|"subida manual<br/>(consola / aws s3 cp)"| S3
+    GH -->|"deploy<br/>(OIDC + CloudFormation)"| S3
 ```
 
 **Componentes**
 
 - **Amazon S3** con *Static website hosting* activado: sirve el HTML directamente.
 - **Bucket policy** que permite `s3:GetObject` público (y *Block Public Access* desactivado en el bucket).
-- **GitHub Actions**: workflow de CI básico (`.github/workflows`), todavía sin despliegue automático.
+- **GitHub Actions + CloudFormation**: despliegue automático del bucket y del sitio en cada push a `main`.
 
 **Limitaciones actuales**
 
@@ -43,7 +43,6 @@ flowchart LR
 - URL larga generada por AWS, sin dominio propio.
 - El bucket tiene que ser **público**.
 - Sin caché global: cada petición va a la región del bucket.
-- El despliegue es manual.
 
 ## 🚀 Arquitectura propuesta (simple)
 
@@ -77,20 +76,35 @@ flowchart LR
 > AWS Budgets para alertas de coste, o una API serverless (API Gateway + Lambda + DynamoDB)
 > para guardar el progreso del quiz.
 
-## 🛠 Desplegar manualmente
+## 🚀 Despliegue automático (GitHub Actions + CloudFormation)
 
-```bash
-# Crear bucket y activar website hosting
-aws s3 mb s3://<nombre-bucket> --region <region>
-aws s3 website s3://<nombre-bucket> --index-document aws_cloud_practitioner.html
+Cada push a `main` (o una ejecución manual desde la pestaña *Actions*) despliega el sitio:
 
-# Subir el sitio
-aws s3 cp aws_cloud_practitioner.html s3://<nombre-bucket>/ --content-type "text/html; charset=utf-8"
-```
+1. **Validar**: `cfn-lint` revisa la plantilla [`infra/website-bucket.yaml`](infra/website-bucket.yaml) (también en los PR).
+2. **Credenciales**: el workflow asume un rol de IAM por **OIDC**, sin access keys guardadas en GitHub.
+3. **Nombre del bucket**: `<ENVIRONMENT_ID>-aprendeaws-website-<ACCOUNT_ID>`. El account id se obtiene con `aws sts get-caller-identity`.
+4. **¿Ya existe?**: comprueba el stack `<ENVIRONMENT_ID>-aprendeaws-website` y el bucket. Si no existen se crean; si existen se actualizan solo si hay cambios. Si el bucket existe fuera de CloudFormation, el workflow se detiene con un aviso.
+5. **CloudFormation** crea el bucket con *static website hosting*, deja pasar la bucket policy pública y añade `s3:GetObject` para todos.
+6. **Copia** `aws_cloud_practitioner.html` al bucket y muestra la URL del sitio.
 
-> Para que sea accesible hay que desactivar *Block Public Access* y añadir una bucket policy
-> con `s3:GetObject` para `arn:aws:s3:::<nombre-bucket>/*`. Con la arquitectura propuesta
-> (CloudFront + OAC) eso ya no hace falta.
+### Configuración (una sola vez)
+
+1. **Proveedor OIDC** en IAM (si no existe): *Identity providers* → *OpenID Connect*,
+   URL `https://token.actions.githubusercontent.com`, audiencia `sts.amazonaws.com`.
+2. **Rol de IAM** con:
+   - Trust policy: [`iam/trust-policy.json`](iam/trust-policy.json) (solo la rama `main` de este repo puede asumirlo).
+   - Permisos: [`iam/permissions-policy.json`](iam/permissions-policy.json) (mínimo privilegio, limitado a este stack y a este bucket).
+   - Sustituye `<ACCOUNT_ID>` y `<REGION>` por tus valores.
+3. **Variables del repositorio** (*Settings → Secrets and variables → Actions → Variables*):
+
+| Variable | Ejemplo | Obligatoria |
+|---|---|---|
+| `AWS_ROLE_ARN` | `arn:aws:iam::123456789012:role/github-aprendeaws-website` | Sí |
+| `ENVIRONMENT_ID` | `dev` | No (por defecto `dev`) |
+| `AWS_REGION` | `us-east-1` | No (por defecto `us-east-1`) |
+
+> Si tienes activado *Block Public Access* a nivel de **cuenta** (S3 → *Block Public Access settings for this account*),
+> la bucket policy pública fallará: desactiva ahí las opciones de *bucket policies* para este proyecto.
 
 ## 💰 Costes aproximados
 
@@ -106,7 +120,9 @@ Consulta siempre los precios actuales en la [calculadora de AWS](https://calcula
 ```
 .
 ├── aws_cloud_practitioner.html   # El sitio completo (HTML + CSS + JS)
+├── infra/website-bucket.yaml     # Plantilla CloudFormation del bucket
+├── iam/                          # Trust policy y permisos del rol de despliegue
 ├── docs/                         # Diagramas de arquitectura en PNG
-├── .github/workflows/            # CI con GitHub Actions
+├── .github/workflows/main.yml    # CI/CD con GitHub Actions
 └── README.md
 ```
