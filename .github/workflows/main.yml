@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD - Sitio web estatico en S3
 
 on:
   push:
@@ -7,23 +7,124 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+# OIDC: GitHub entrega un token que AWS cambia por credenciales temporales del rol
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  # Variables del repositorio (Settings > Secrets and variables > Actions > Variables)
+  ENVIRONMENT_ID: ${{ vars.ENVIRONMENT_ID || 'dev' }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+  TEMPLATE_FILE: infra/website-bucket.yaml
+  SITE_FILE: aws_cloud_practitioner.html
 
 jobs:
-  hello-world:
-    name: Hello World
+  validate:
+    name: Validar plantilla
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - name: Say Hello World
-        run: echo "Hola Mundo!"
-      - name: Script test
+      - name: Instalar cfn-lint
+        run: pip install --quiet cfn-lint
+
+      - name: Lint de la plantilla CloudFormation
+        run: cfn-lint "$TEMPLATE_FILE"
+
+  deploy:
+    name: Desplegar en AWS
+    needs: validate
+    # Solo se despliega desde main (push o ejecucion manual), nunca desde un PR
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Comprobar configuracion
         run: |
+          if [ -z "$AWS_ROLE_ARN" ]; then
+            echo "::error::Falta la variable de repositorio AWS_ROLE_ARN con el ARN del rol de IAM."
+            exit 1
+          fi
 
-          echo "test"
-          echo "sam version"
-          sam --version
+      - name: Credenciales de AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-${{ github.run_id }}
 
-        shell: bash
+      - name: Calcular nombre del bucket
+        id: names
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          BUCKET_NAME="${ENVIRONMENT_ID}-aprendeaws-website-${ACCOUNT_ID}"
+          STACK_NAME="${ENVIRONMENT_ID}-aprendeaws-website"
+          echo "bucket=$BUCKET_NAME" >> "$GITHUB_OUTPUT"
+          echo "stack=$STACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "Bucket: $BUCKET_NAME | Stack: $STACK_NAME"
+
+      - name: Validar si el bucket ya existe
+        env:
+          BUCKET_NAME: ${{ steps.names.outputs.bucket }}
+          STACK_NAME: ${{ steps.names.outputs.stack }}
+        run: |
+          STACK_STATUS=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+            --query 'Stacks[0].StackStatus' --output text 2>/dev/null || echo "NO_EXISTE")
+
+          if aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null; then
+            BUCKET_EXISTS=true
+          else
+            BUCKET_EXISTS=false
+          fi
+
+          echo "Stack: $STACK_STATUS | Bucket existe: $BUCKET_EXISTS"
+
+          if [ "$STACK_STATUS" = "ROLLBACK_COMPLETE" ]; then
+            echo "::error::El stack $STACK_NAME quedo en ROLLBACK_COMPLETE (fallo la creacion). Revisa los eventos en la consola, borra el stack y vuelve a ejecutar."
+            exit 1
+          fi
+
+          if [ "$STACK_STATUS" = "NO_EXISTE" ] && [ "$BUCKET_EXISTS" = "true" ]; then
+            echo "::error::El bucket $BUCKET_NAME ya existe pero no lo gestiona CloudFormation. Borralo o importalo al stack $STACK_NAME."
+            exit 1
+          fi
+
+          if [ "$STACK_STATUS" = "NO_EXISTE" ]; then
+            echo "El bucket no existe: se creara."
+          else
+            echo "El bucket ya existe: se actualizara el stack si hay cambios."
+          fi
+
+      - name: Crear o actualizar el bucket (CloudFormation)
+        env:
+          STACK_NAME: ${{ steps.names.outputs.stack }}
+        run: |
+          aws cloudformation deploy \
+            --stack-name "$STACK_NAME" \
+            --template-file "$TEMPLATE_FILE" \
+            --parameter-overrides EnvironmentId="$ENVIRONMENT_ID" IndexDocument="$SITE_FILE" \
+            --no-fail-on-empty-changeset
+
+      - name: Copiar el sitio al bucket
+        env:
+          BUCKET_NAME: ${{ steps.names.outputs.bucket }}
+        run: |
+          aws s3 cp "$SITE_FILE" "s3://$BUCKET_NAME/$SITE_FILE" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "max-age=300"
+
+      - name: Mostrar URL del sitio
+        env:
+          STACK_NAME: ${{ steps.names.outputs.stack }}
+        run: |
+          URL=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='WebsiteURL'].OutputValue" --output text)
+          echo "Sitio publicado en: $URL"
+          echo "### Sitio publicado: $URL" >> "$GITHUB_STEP_SUMMARY"

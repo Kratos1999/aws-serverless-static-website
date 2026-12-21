@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Bucket S3 con static website hosting para el sitio de apuntes de AWS Cloud Practitioner.
+  El bucket se llama <EnvironmentId>-aprendeaws-website-<AccountId> y es de lectura publica.
+
+Parameters:
+  EnvironmentId:
+    Type: String
+    Description: Identificador del entorno (por ejemplo dev, prod). Forma parte del nombre del bucket.
+    AllowedPattern: "^[a-z0-9][a-z0-9-]{0,19}$"
+    ConstraintDescription: Solo minusculas, numeros y guiones (maximo 20 caracteres).
+  IndexDocument:
+    Type: String
+    Default: aws_cloud_practitioner.html
+    Description: Documento que sirve el endpoint de sitio web.
+
+Resources:
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "${EnvironmentId}-aprendeaws-website-${AWS::AccountId}"
+      # Static website hosting
+      WebsiteConfiguration:
+        IndexDocument: !Ref IndexDocument
+        ErrorDocument: !Ref IndexDocument
+      # Sin ACLs: el acceso se controla solo con la bucket policy
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      # Se permite una bucket policy publica; las ACLs publicas siguen bloqueadas
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      Tags:
+        - Key: Project
+          Value: aprendeaws-website
+        - Key: Environment
+          Value: !Ref EnvironmentId
+
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${WebsiteBucket.Arn}/*"
+
+Outputs:
+  BucketName:
+    Description: Nombre del bucket
+    Value: !Ref WebsiteBucket
+  WebsiteURL:
+    Description: URL del sitio web (endpoint HTTP de S3)
+    Value: !GetAtt WebsiteBucket.WebsiteURL
