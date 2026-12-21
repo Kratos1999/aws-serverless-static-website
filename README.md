@@ -93,6 +93,7 @@ Cada push a `main` (o una ejecución manual desde la pestaña *Actions*) desplie
    URL `https://token.actions.githubusercontent.com`, audiencia `sts.amazonaws.com`.
 2. **Rol de IAM** con:
    - Trust policy: [`iam/trust-policy.json`](iam/trust-policy.json) (solo la rama `main` de este repo puede asumirlo).
+     GitHub usa el formato de `sub` con IDs inmutables: `repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main`.
    - Permisos: [`iam/permissions-policy.json`](iam/permissions-policy.json) (mínimo privilegio, limitado a este stack y a este bucket).
    - Sustituye `<ACCOUNT_ID>` y `<REGION>` por tus valores.
 3. **Variables del repositorio** (*Settings → Secrets and variables → Actions → Variables*):
