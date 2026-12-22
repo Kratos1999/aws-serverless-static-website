@@ -563,10 +563,9 @@ renderQuizMenu();
 /* ===================== CONTADOR DE VISITAS ===================== */
 // Suma una visita por sesión del navegador llamando a POST /visitas (API Gateway + Lambda + DynamoDB).
 (() => {
-  // Pega aquí la Invoke URL de tu HTTP API (dev-aprendeaws-visitor-counter-api) seguida de /visitas.
-  // Mientras siga el marcador <API_ID>, el contador no hace ninguna petición y no se muestra.
-  const API_URL = "https://<API_ID>.execute-api.us-east-2.amazonaws.com/visitas";
-  if (API_URL.includes("<API_ID>")) return;
+  // Endpoint de la HTTP API prd-aprendeaws-visitor-counter-api (salida VisitasUrl del stack
+  // prd-aprendeaws-visitor-counter, repo aws-serverless-visitor-counter).
+  const API_URL = "https://s05ais0aaf.execute-api.us-east-2.amazonaws.com/visitas";
 
   const el = document.getElementById("visitas");
   const mostrar = n => { el.textContent = `${Number(n).toLocaleString("es")} visitas`; };
