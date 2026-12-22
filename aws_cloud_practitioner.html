@@ -59,6 +59,7 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);pad
     <button data-v="tarjetas">Tarjetas</button>
     <button data-v="quiz">Preguntas</button>
   </nav>
+  <span id="visitas" class="mut" style="margin-left:auto"></span>
 </header>
 <main>
   <section id="estudio"></section>
@@ -556,6 +557,31 @@ function renderResult(){
   $("#qagain").onclick = () => { qz = null; renderQuizMenu(); };
 }
 renderQuizMenu();
+</script>
+
+<script>
+/* ===================== CONTADOR DE VISITAS ===================== */
+// Suma una visita por sesión del navegador llamando a POST /visitas (API Gateway + Lambda + DynamoDB).
+(() => {
+  // Pega aquí la Invoke URL de tu HTTP API (dev-aprendeaws-visitor-counter-api) seguida de /visitas.
+  // Mientras siga el marcador <API_ID>, el contador no hace ninguna petición y no se muestra.
+  const API_URL = "https://<API_ID>.execute-api.us-east-2.amazonaws.com/visitas";
+  if (API_URL.includes("<API_ID>")) return;
+
+  const el = document.getElementById("visitas");
+  const mostrar = n => { el.textContent = `${Number(n).toLocaleString("es")} visitas`; };
+
+  const guardado = sessionStorage.getItem("visitas");
+  if (guardado) { mostrar(guardado); return; }
+
+  fetch(API_URL, { method: "POST" })
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(datos => {
+      sessionStorage.setItem("visitas", datos.visitas);
+      mostrar(datos.visitas);
+    })
+    .catch(err => console.warn("Contador de visitas no disponible:", err));
+})();
 </script>
 </body>
 </html>
